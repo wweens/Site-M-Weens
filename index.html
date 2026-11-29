@@ -42,72 +42,8 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
 .reading-journals-head{position:relative;z-index:2;width:min(47%,510px);padding:34px 34px 30px;display:flex;gap:14px;align-items:flex-start}.reading-journals-icon{width:58px;height:58px;flex:0 0 58px;border-radius:16px;display:grid;place-items:center;background:#6f2934;color:#f4cf73;font-size:1.75rem;box-shadow:0 6px 14px rgba(74,31,29,.16)}.reading-journals h3{margin:0 0 5px;font:italic 900 clamp(1.8rem,3vw,2.7rem) Georgia,serif;color:var(--navy2);line-height:1}.reading-journals-tagline{font:italic 700 1.1rem Georgia,serif;color:#8c552b;margin:0 0 13px}.reading-journals p{margin:0;color:#4c5e68;line-height:1.52;font-size:.94rem}.journal-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:17px;background:rgba(255,248,236,.95);border-top:1px solid #dfcdb1}.journal-choice{min-height:122px;padding:18px 17px;border-radius:17px;text-decoration:none;border:1px solid #cfb68f;background:#fffaf1;color:#173d57;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;font-weight:900;transition:.18s;box-shadow:0 5px 12px rgba(42,30,20,.08)}.journal-choice .journal-emoji{font-size:1.65rem;line-height:1}.journal-choice strong{font:900 1.2rem Georgia,serif}.journal-choice span{font-size:.78rem;font-weight:700;color:#7b6b5d}.journal-choice.active:first-child{border-color:#c98e7c;background:linear-gradient(180deg,#fffaf3,#fff4ec)}.journal-choice.active:nth-child(2){border-color:#9bb18d;background:linear-gradient(180deg,#fbfdf5,#f1f8eb)}.journal-choice.active:hover,.journal-choice.active:focus-visible{transform:translateY(-2px);border-color:#a6762a;box-shadow:0 8px 18px rgba(42,30,20,.13);outline:none}.journal-choice.pending{cursor:default;opacity:.64;background:#eee9e1;color:#786e65;border-style:dashed}.journal-choice.pending span{color:#8a8077}
 @media(max-width:900px){.reading-journals-hero{min-height:235px}.reading-journals-head{width:58%;padding:28px}.journal-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.reading-journals{border-radius:18px}.reading-journals-hero{min-height:310px}.reading-journals-hero img{object-position:62% center}.reading-journals-hero:after{background:linear-gradient(180deg,rgba(255,249,238,.97) 0%,rgba(255,249,238,.88) 48%,rgba(255,249,238,.20) 82%,rgba(255,249,238,.04) 100%)}.reading-journals-head{width:100%;padding:21px 20px}.reading-journals-icon{width:50px;height:50px;flex-basis:50px}.reading-journals h3{font-size:1.7rem}.reading-journals-tagline{font-size:1rem}.journal-choices{grid-template-columns:1fr;padding:14px}.journal-choice{min-height:96px}}
-.gallina-launch {
-  display: grid;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: clamp(230px, 22vw, 300px);
-  align-items: center;
-  border-block: 2px solid #ba8233;
-  background: linear-gradient(115deg, #11192d, #32223d 58%, #a45439);
-  color: #fff3d8;
-  text-decoration: none;
-}
-.gallina-scene {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 0 auto;
-  width: 66%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
-  mask-image: linear-gradient(90deg, transparent, #000 24%);
-  transition: transform .6s ease-out;
-}
-.gallina-copy {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  padding: 22px clamp(12px, 3vw, 48px);
-}
-.gallina-logo { width: clamp(230px, 28vw, 365px); height: auto; }
-.gallina-subtitle { font: italic 600 clamp(1rem, 1.7vw, 1.35rem) Georgia, serif; }
-.gallina-play {
-  display: inline-flex;
-  align-items: center;
-  gap: .65em;
-  margin-top: 7px;
-  padding: 10px 21px;
-  border: 1px solid #fff0b5;
-  border-radius: 24px;
-  background: #f7ce78;
-  color: #302036;
-  font-weight: 800;
-  box-shadow: 0 3px 0 #986627;
-}
-.gallina-play::before { content: ""; border-block: 5px solid transparent; border-left: 8px solid currentColor; }
-.gallina-launch:focus-visible { outline: 4px solid white; outline-offset: -7px; }
-.gallina-launch:focus-visible .gallina-play { background: #ffe7a4; }
-@media (hover: hover) {
-  .gallina-launch:hover .gallina-scene { transform: scale(1.035); }
-  .gallina-launch:hover .gallina-play { background: #ffe7a4; }
-}
-@media (max-width: 650px) {
-  .gallina-launch { min-height: 185px; }
-  .gallina-scene { width: 68%; object-position: 47% 42%; }
-  .gallina-launch::before {
-    content: ""; position: absolute; z-index: -1; inset: 0;
-    background: linear-gradient(90deg, #17192d 3%, rgba(23,25,45,.93) 24%, transparent 66%);
-  }
-  .gallina-copy { gap: 5px; padding: 20px 2px; }
-  .gallina-logo { width: min(47vw, 230px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gallina-scene { transition: none; }
-  .gallina-launch:hover .gallina-scene { transform: none; }
-}
 </style>
+<link rel="stylesheet" href="assets/gallina-banniere.css">
 </head>
 <body>
 <div class="licques-fixed-background" aria-hidden="true">
