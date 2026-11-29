@@ -23,12 +23,20 @@
 }
 .gallina-copy {
   display: grid;
+  grid-template-columns: clamp(230px, 28vw, 365px);
   justify-items: start;
   gap: 8px;
   padding: 22px clamp(12px, 3vw, 48px);
 }
-.gallina-logo { width: clamp(230px, 28vw, 365px); height: auto; }
-.gallina-subtitle { text-shadow: 0 1px 3px #17192d, 0 0 5px #17192d; font: italic 600 clamp(1rem, 1.7vw, 1.35rem) Georgia, serif; }
+.gallina-logo { width: 100%; height: auto; }
+.gallina-subtitle {
+  justify-self: stretch;
+  text-align: center;
+  text-wrap: balance;
+  font: 700 clamp(.875rem, 1.2vw, 1.08rem)/1.3 Georgia, serif;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 3px #17192d, 0 0 5px #17192d;
+}
 .gallina-play {
   display: inline-flex;
   align-items: center;
@@ -56,8 +64,7 @@
     content: ""; position: absolute; z-index: -1; inset: 0;
     background: linear-gradient(90deg, #17192d 3%, rgba(23,25,45,.93) 24%, transparent 66%);
   }
-  .gallina-copy { gap: 5px; padding: 20px 2px; }
-  .gallina-logo { width: min(47vw, 230px); }
+  .gallina-copy { grid-template-columns: min(47vw, 230px); gap: 5px; padding: 20px 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallina-scene { transition: none; }
