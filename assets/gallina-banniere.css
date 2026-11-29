@@ -28,7 +28,7 @@
   padding: 22px clamp(12px, 3vw, 48px);
 }
 .gallina-logo { width: clamp(230px, 28vw, 365px); height: auto; }
-.gallina-subtitle { font: italic 600 clamp(1rem, 1.7vw, 1.35rem) Georgia, serif; }
+.gallina-subtitle { text-shadow: 0 1px 3px #17192d, 0 0 5px #17192d; font: italic 600 clamp(1rem, 1.7vw, 1.35rem) Georgia, serif; }
 .gallina-play {
   display: inline-flex;
   align-items: center;
