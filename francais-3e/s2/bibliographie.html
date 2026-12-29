@@ -69,7 +69,7 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 @media(min-width:981px) and (max-width:1150px){.card{height:486px}.back{padding:13px 10px}.difficulty{white-space:normal}.genre,.difficulty{font-size:.61rem}.back h2{font-size:1.04rem}}
 @media(max-width:620px){.card{height:460px}.difficulty{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.inner{transition:none}}
-</style></head>
+</style><style>.front img[data-cover="27"]{width:auto;aspect-ratio:264/450;object-fit:cover;object-position:54% center}</style></head>
 <body><div class="hero"></div><main class="sheet"><header>
 <div class="reading-quiz-access"><a href="./">← S2 · Je t’aime, maman !</a><a class="reading-quiz-link" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir les quiz de lecture dans un nouvel onglet"><span aria-hidden="true">?</span></a></div>
 <h1>Je choisis… Je clique !</h1>
@@ -315,10 +315,10 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 <a class="reading-quiz-link" title="Quiz de lecture" aria-label="Quiz de lecture pour Mon prof est un troll — Dennis Kelly" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/?livre=26" rel="noopener" target="_blank">?</a></div>
 <span class="return">Toucher / cliquer pour revenir</span></div></div></article>
 <article class="card" tabindex="0" aria-label="Rhinocéros — Eugène Ionesco" data-book="27"><div class="inner">
-<div class="face front"><span style="position:absolute;z-index:2;bottom:12px;left:8px;right:8px;text-align:center;padding:7px 5px;background:#752348;color:white;font-size:13px;border-radius:8px;font-weight:bold">À lire en version théâtre · 3 actes</span><img alt="Couverture de Rhinocéros — Eugène Ionesco" data-cover="27"/><span class="hint">Découvrir</span></div>
+<div class="face front"><img alt="Rhinocéros d’Eugène Ionesco — Folio Théâtre, Gallimard" data-cover="27"/><span class="hint">Découvrir</span></div>
 <div class="face back"><div class="topline"><div class="genre">Théâtre de l’absurde</div><div class="difficulty medium">Intermédiaire</div></div>
 <h2>Rhinocéros</h2><div class="author">Eugène Ionesco</div><div class="rule"></div>
-<p class="summary">Un rhinocéros traverse une place. Les passants discutent du nombre de ses cornes. Puis des proches de Bérenger commencent à changer. Attention, lis la pièce en trois actes, et non la nouvelle homonyme.</p>
+<p class="summary">Un rhinocéros traverse une place. Les passants discutent du nombre de ses cornes. Puis des proches de Bérenger commencent à changer. La pièce en trois actes est publiée chez Gallimard dans la collection Folio Théâtre.</p>
 <div class="choose"><span class="choose-title">À choisir si tu aimes…</span><span class="tags">métamorphoses • foule • liberté</span></div>
 <div class="actions"><a aria-label="Ouvrir mon carnet de théâtre pour Rhinocéros — Eugène Ionesco" class="notebook-link" href="carnet-theatral.html?livre=27" rel="noopener" target="_blank"><img alt="" src="crayon.png"/><span>Ouvrir mon carnet</span></a>
 <a class="reading-quiz-link" title="Quiz de lecture" aria-label="Quiz de lecture pour Rhinocéros — Eugène Ionesco" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/?livre=27" rel="noopener" target="_blank">?</a></div>
@@ -369,7 +369,7 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 <a class="reading-quiz-link" title="Quiz de lecture" aria-label="Quiz de lecture pour Antigone — Jean Anouilh" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/?livre=32" rel="noopener" target="_blank">?</a></div>
 <span class="return">Toucher / cliquer pour revenir</span></div></div></article>
 </section></section><footer>Représenter, penser, questionner la société au théâtre · La scène et la Cité</footer></main>
-<script src="couvertures.js"></script><script>
+<script src="couvertures.js?v=folio27"></script><script>
 document.querySelectorAll('[data-cover]').forEach(im=>im.src=window.editions[Number(im.dataset.cover)-1].cover);
 for(const card of document.querySelectorAll('.card')){
  card.addEventListener('keydown',e=>{if(e.target!==card)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();card.classList.toggle('flipped')}});

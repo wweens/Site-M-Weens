@@ -231,7 +231,7 @@ body.readonly .star{pointer-events:none}
  .act{grid-template-columns:1fr}
 }
 </style>
-</head>
+<style>#coverUpload img.folio-theatre{width:min(100%,264px);height:auto;min-height:0;aspect-ratio:264/450;object-fit:cover;object-position:54% center}</style></head>
 <body>
 
 <div class="topbar">
@@ -377,7 +377,7 @@ body.readonly .star{pointer-events:none}
 
 <div id="toast" class="toast"></div>
 
-<script src="couvertures.js"></script>
+<script src="couvertures.js?v=folio27"></script>
 <script>
 const num=Number(new URLSearchParams(location.search).get("livre"));
 const selection=(window.editions||[])[num-1];
@@ -400,7 +400,7 @@ function compress(file,maxW=1200,q=.84){return new Promise((res,rej)=>{const r=n
 document.querySelectorAll("[data-key]").forEach(e=>e.addEventListener("input",autosave));
 document.querySelectorAll(".star").forEach(b=>b.addEventListener("click",()=>setRating(Number(b.dataset.star))));
 document.querySelectorAll(".hot").forEach(b=>b.addEventListener("click",()=>setMood(Number(b.dataset.mood))));
-document.querySelectorAll(".upload").forEach(box=>box.querySelector("input").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const src=await compress(f);box.querySelector("img").src=src;box.classList.add("has-image");state.images[box.id]=src;saveNow(false)}catch(err){toast("Impossible d’ajouter cette image")}}));
+document.querySelectorAll(".upload").forEach(box=>box.querySelector("input").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const src=await compress(f);const im=box.querySelector("img");if(im.classList.contains('folio-theatre')){im.classList.remove('folio-theatre');im.alt='Couverture'}im.src=src;box.classList.add("has-image");state.images[box.id]=src;saveNow(false)}catch(err){toast("Impossible d’ajouter cette image")}}));
 
 function restore(){
  let raw;try{raw=localStorage.getItem(STORE)}catch{status("Sauvegarde locale indisponible")}if(!raw)return;
@@ -506,10 +506,15 @@ chooser.onchange=()=>{
 if(selection){
  const title=document.querySelector('[data-key="titre"]'),author=document.getElementById('dramaturgeRef');
  if(!title.value)title.value=selection.title;
- author.hidden=false;author.textContent=selection.author+(num===27?' · Lis la pièce en trois actes et ajoute la couverture de ton édition de théâtre.':'');
+ author.hidden=false;author.textContent=selection.author+(num===27?' · Rhinocéros, pièce en trois actes · Folio Théâtre, Gallimard':'');
  document.title=selection.title+' · '+selection.author+' — Mon carnet théâtral';
- if(!state.images.coverUpload&&num!==27){
+ if(!state.images.coverUpload){
   const box=document.getElementById('coverUpload');box.querySelector('img').src=selection.cover;box.classList.add('has-image');state.images.coverUpload=selection.cover;
+ }
+ if(num===27 && state.images.coverUpload===selection.cover){
+  const photo=document.querySelector('#coverUpload img');
+  photo.classList.add('folio-theatre');
+  photo.alt='Rhinocéros d’Eugène Ionesco — Folio Théâtre, Gallimard';
  }
  collect();
 }
