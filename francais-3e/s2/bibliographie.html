@@ -19,7 +19,14 @@ header p{margin:11px auto 0;max-width:880px;padding:9px 15px;background:rgba(250
 .card:hover .inner,.card:focus .inner,.card.flipped .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;overflow:hidden;box-shadow:0 12px 28px #0006}
 .front{background:rgba(255,252,243,.96);display:flex;align-items:center;justify-content:center;padding:13px;border:1px solid rgba(77,58,28,.18)}
-.front img{width:225px;height:350px;max-width:94%;max-height:88%;object-fit:fill;object-position:center;border-radius:3px;box-shadow:0 6px 16px #0005}
+/* Format commun du PDF. Plusieurs images sources sont comprimées en largeur. */
+.front img{width:225px;max-width:100%;height:auto;aspect-ratio:9/14;object-fit:fill;border-radius:3px;filter:drop-shadow(0 6px 6px #0004)}
+/* Conserver le format commun en retirant les marges blanches du fichier Folio Théâtre et de l’édition d’Ibsen. */
+.front img[data-cover="27"]{object-fit:cover;object-position:54% center}
+@supports (object-view-box:inset(0)){
+  .front img[data-cover="27"]{object-fit:fill;object-view-box:inset(0 19% 0 22%)}
+  .front img[data-cover="28"]{object-view-box:inset(9.5% 27% 4.8% 0)}
+}
 .hint{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);white-space:nowrap;padding:7px 12px;border-radius:99px;background:rgba(74,54,26,.92);color:#fff;font-size:.74rem;opacity:0;transition:.2s}
 .front:hover .hint{opacity:1}
 .back{transform:rotateY(180deg);background:radial-gradient(circle at 90% 8%,rgba(187,153,90,.24),transparent 30%),linear-gradient(155deg,#fffdf5,#eee2c6);border:1px solid rgba(101,76,37,.38);padding:17px 16px 13px;display:flex;flex-direction:column}
@@ -34,8 +41,8 @@ header p{margin:11px auto 0;max-width:880px;padding:9px 15px;background:rgba(250
 .choose-title{font-size:.70rem;font-weight:900;text-transform:uppercase;letter-spacing:.035em;color:#654a25}.tags{font-size:.81rem;line-height:1.28}
 .return{margin-top:8px;text-align:center;font-size:.64rem;color:#796f64}
 footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:center;padding:10px;border-radius:7px;font-weight:700;font-size:.95rem;letter-spacing:.025em}
-@media(max-width:980px){.sheet{padding:16px 18px 24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{height:440px}.front img{width:235px;height:365px}}
-@media(max-width:620px){.sheet{padding:12px 9px 20px}h1{font-size:2.15rem}header p{font-size:.86rem;line-height:1.4;border-radius:20px}.teacher-signature{font-size:.73rem;padding:6px 11px}.grid{grid-template-columns:1fr;gap:18px}.card{height:525px}.front img{width:300px;height:455px;max-width:90%;max-height:88%}.back{padding:20px 18px 15px}.back h2{font-size:1.32rem}.summary{font-size:.94rem}}
+@media(max-width:980px){.sheet{padding:16px 18px 24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{height:440px}.front{padding-bottom:31px}.front img{width:234px}}
+@media(max-width:620px){.sheet{padding:12px 9px 20px}h1{font-size:2.15rem}header p{font-size:.86rem;line-height:1.4;border-radius:20px}.teacher-signature{font-size:.73rem;padding:6px 11px}.grid{grid-template-columns:1fr;gap:18px}.card{height:525px}.front img{width:243px}.back{padding:20px 18px 15px}.back h2{font-size:1.32rem}.summary{font-size:.94rem}}
 @media(hover:none),(pointer:coarse){.card:hover .inner,.card:focus .inner{transform:none}.card.flipped .inner{transform:rotateY(180deg)!important}.hint{opacity:1}}
 
 /* Accès direct au carnet de lecture */
@@ -43,12 +50,6 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 .notebook-link:hover,.notebook-link:focus-visible{transform:translateY(-1px) scale(1.03);background:rgba(255,255,255,.62);box-shadow:0 3px 10px #5b421e24;outline:none}
 .notebook-link img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 2px #0002)}
 .notebook-link span{white-space:nowrap}
-</style><style>
-/* Cadrage corrigé de la couverture de Patients */
-.patients-card .front img{
-  object-fit: fill !important;
-  object-position: center center !important;
-}
 </style>
 <style id="reading-quiz-access">
 .reading-quiz-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border:1px solid #7776;border-radius:50%;background:rgba(255,255,255,.85);color:#555;font:700 1.2rem/1 Arial,sans-serif;text-decoration:none;transition:background .15s,color .15s}
@@ -61,7 +62,7 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 .hero{background-position:center 30%}
 .reading-quiz-access{align-items:center;justify-content:space-between}
 .reading-quiz-access a:first-child{color:#402d16;text-decoration:none;background:#fff9e8e8;font-size:.81rem;padding:8px 14px;border-radius:30px;font-weight:700}
-.card{height:448px}.front img{object-fit:contain;box-shadow:none;filter:drop-shadow(0 6px 6px #0004)}
+.card{height:448px}
 .actions{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:8px}.actions .notebook-link{margin:0;padding:3px 4px;gap:3px}.actions .reading-quiz-link{width:30px;height:30px;flex-basis:30px;background:#604726;color:white;font-size:1rem}
 .actions .reading-quiz-link:focus,.actions .reading-quiz-link:hover{background:#8c2848}
 .back .summary{padding-bottom:10px}.back .rule{margin:8px 0 9px;min-height:3px}.back{overflow-y:auto}
@@ -69,7 +70,7 @@ footer{margin-top:24px;background:rgba(54,39,19,.96);color:white;text-align:cent
 @media(min-width:981px) and (max-width:1150px){.card{height:486px}.back{padding:13px 10px}.difficulty{white-space:normal}.genre,.difficulty{font-size:.61rem}.back h2{font-size:1.04rem}}
 @media(max-width:620px){.card{height:460px}.difficulty{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.inner{transition:none}}
-</style><style>.front img[data-cover="27"]{width:auto;aspect-ratio:264/450;object-fit:cover;object-position:54% center}</style></head>
+</style></head>
 <body><div class="hero"></div><main class="sheet"><header>
 <div class="reading-quiz-access"><a href="./">← S2 · Je t’aime, maman !</a><a class="reading-quiz-link" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir les quiz de lecture dans un nouvel onglet"><span aria-hidden="true">?</span></a></div>
 <h1>Je choisis… Je clique !</h1>
