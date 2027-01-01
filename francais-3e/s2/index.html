@@ -234,6 +234,32 @@ button.btn:disabled{opacity:.79;cursor:default}
 @media print{.session .session-head{display:block}}
 
 </style>
+<script id="seance-demandee">
+(() => {
+  const valeurs = new URLSearchParams(location.search).getAll('module');
+  if (valeurs.length !== 1 || !/^[1-9]\d?$/.test(valeurs[0]) || Number(valeurs[0]) > 8) return;
+  document.documentElement.dataset.seance = 's2s' + valeurs[0];
+})();
+</script>
+<style id="une-seance">
+html[data-seance] body > :not(main,.page-bg,.toast,script,style),
+html[data-seance] main > :not(.session),
+html[data-seance="s2s1"] main .session:not(#s2s1),
+html[data-seance="s2s2"] main .session:not(#s2s2),
+html[data-seance="s2s3"] main .session:not(#s2s3),
+html[data-seance="s2s4"] main .session:not(#s2s4),
+html[data-seance="s2s5"] main .session:not(#s2s5),
+html[data-seance="s2s6"] main .session:not(#s2s6),
+html[data-seance="s2s7"] main .session:not(#s2s7),
+html[data-seance="s2s8"] main .session:not(#s2s8) { display:none !important }
+html[data-seance] body main {
+  width:100%; max-width:1190px; margin:0 auto; padding:clamp(6px,1.4vw,16px);
+  box-sizing:border-box;
+}
+html[data-seance] main .session { margin:0; scroll-margin-top:0; min-width:0 }
+html[data-seance] .session-head, html[data-seance] .session-body { overflow-wrap:anywhere }
+html[data-seance] .avis-reponses {margin:0 0 1rem; padding:.75rem 1rem; color:#37301c; background:#fff6d8; border:1px solid #e8ca76; border-radius:12px}
+</style>
 </head><body>
 <div class="topbar"><div class="topbar-inner"><div class="brand brand-spaced"><span class="brand-seq">S2 Je t’aime, maman !</span><span class="brand-level">Français 3e</span><span class="top-author">M. Weens</span></div><div class="spacer"></div><button class="iconbtn" onclick="openModal('searchModal')">⌕ Rechercher</button><a class="iconbtn" href="bibliographie.html" target="_blank" title="Bibliographie">📚</a></div></div>
 <header class="hero"><div class="hero-content"><div class="eyebrow">Séquence 2 • La scène et la Cité</div><h1>Je t’aime, maman !</h1><h2>Qui a tué Laïos ?</h2><p>Un roi mène l’enquête pour sauver sa ville. Dans le public, on connaît déjà le nom du meurtrier. Alors pourquoi tremble-t-on encore pour Œdipe ?</p>
@@ -364,9 +390,9 @@ Et tout en clamant ces mots, sans répit, les bras levés, il se frappait les ye
 <script>
 const KEY='s2-je-taime-maman-v1';
 let state={answers:{},done:{}};
-try{state=JSON.parse(localStorage.getItem(KEY))||state}catch{}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{document.querySelector('.progress-note').textContent='Sauvegarde locale indisponible sur cet appareil.'}updateProgress()}
-document.querySelectorAll('[data-save]').forEach(el=>{const k=el.dataset.save;if(state.answers[k]!=null)el.value=state.answers[k];el.addEventListener('input',()=>{state.answers[k]=el.value;save()})});
+if(!document.documentElement.dataset.seance)try{state=JSON.parse(localStorage.getItem(KEY))||state}catch{}
+function save(){if(document.documentElement.dataset.seance)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{document.querySelector('.progress-note').textContent='Sauvegarde locale indisponible sur cet appareil.'}updateProgress()}
+if(!document.documentElement.dataset.seance)document.querySelectorAll('[data-save]').forEach(el=>{const k=el.dataset.save;if(state.answers[k]!=null)el.value=state.answers[k];el.addEventListener('input',()=>{state.answers[k]=el.value;save()})});
 function updateProgress(){let n=0;document.querySelectorAll('[data-nav]').forEach(a=>{const d=!!state.done[a.dataset.nav];a.classList.toggle('done',d);if(d)n++});const c=document.getElementById('progresscount');if(c)c.textContent=n;document.getElementById('progressbar').style.width=(n/8*100)+'%'}
 const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.34){const id=e.target.closest('.session').id;if(!state.done[id]){state.done[id]=true;save()}}})},{threshold:[.35]});document.querySelectorAll('.session-head').forEach(s=>obs.observe(s));updateProgress();
 let from;
@@ -388,4 +414,95 @@ document.querySelectorAll('.autotest').forEach(test=>{
  for(const sel of inputs){const good=sel.value===sel.dataset.ok;n+=Number(good);sel.setAttribute('aria-invalid',String(!good));sel.parentElement.querySelector('small').hidden=!sel.value}
  out.textContent=n+' / '+inputs.length+(n===inputs.length?' · Bravo, tout est juste !':' · Reprends les réponses à corriger et lis les indices.');
  }});
-</script></body></html>
+</script><script id="afficher-seance">
+(() => {
+  const id = document.documentElement.dataset.seance;
+  if (!id) return;
+  const seance = document.getElementById(id);
+  if (!seance || !seance.classList.contains('session')) {
+    delete document.documentElement.dataset.seance;
+    return;
+  }
+  // Les exercices sont maintenant initialisés. Conserver les références de progression.
+  document.querySelectorAll('main .session').forEach(s => {if (s !== seance) s.remove()});
+  const h = seance.querySelector('.session-head h2, .session-head h3');
+  if (h) {
+    document.title = h.textContent.trim() + ' · M. Weens';
+    document.querySelector('main').setAttribute('aria-label',h.textContent.trim());
+  }
+})();
+</script>
+<script id="reponses-eleve">
+(() => {
+  const page = document.documentElement.dataset.seance;
+  if (!page) return;
+  const section = document.getElementById(page);
+  if (!section) return;
+  const champs = Array.from(section.querySelectorAll('[data-save]'));
+  const signaler = texte => {
+    const avis = document.createElement('p');
+    avis.className = 'avis-reponses';
+    avis.textContent = texte;
+    section.querySelector('.session-body').prepend(avis);
+  };
+  champs.forEach(champ => {champ.autocomplete = 'off'; champ.value = '';});
+  if (new URLSearchParams(location.search).get('espace') !== 'eleve' || parent === window) {
+    signaler('Entraînement libre. Ouvre cette séance depuis ton Espace élève pour enregistrer tes réponses.');
+    return;
+  }
+
+  const attendu = '/Site-M-Weens/francais-3e/s2/';
+  const origine = 'https://je-taime-maman-quiz-lecture.wweens.chatgpt.site';
+  const module = Number(page.slice(3));
+  champs.forEach(champ => {champ.disabled = true;});
+  if (location.pathname !== attendu) return;
+  const {port1:port, port2} = new MessageChannel();
+  const envoi = (type, options = {}) => port.postMessage({type, ...options});
+  let charge = false, ferme = false, modifie = false, enCours = false, timer;
+  function enregistrer() {
+    if (!charge || !modifie || enCours || ferme) return;
+    modifie = false;
+    enCours = true;
+    const reponses = Object.fromEntries(champs.map(e => [e.dataset.save, e.value]));
+    envoi('sauver', {valeur:JSON.stringify({module, reponses})});
+  }
+  function modifier() {
+    if (!charge || ferme) return;
+    if (!modifie) envoi('modifie');
+    modifie = true;
+    clearTimeout(timer);
+    timer = setTimeout(enregistrer, 500);
+  }
+  port.onmessage = ({data:m}) => {
+    if (!m || ferme) return;
+    if (m.type === 'charger' && !charge) {
+      try {
+        const d = m.valeur === null ? {module,reponses:{}} : JSON.parse(m.valeur);
+        const r = d?.reponses;
+        if (d?.module !== module || !r || Array.isArray(r) || typeof r !== 'object' ||
+            Object.values(r).some(v => typeof v !== 'string')) throw new Error();
+        champs.forEach(champ => {
+          champ.value = r[champ.dataset.save] || '';
+          champ.addEventListener(champ.tagName === 'SELECT' ? 'change' : 'input', modifier);
+          champ.disabled = false;
+        });
+        charge = true;
+        envoi('pret');
+      } catch {
+        envoi('erreur');
+      }
+    } else if (m.type === 'saved' && enCours && m.ok) {
+      enCours = false;
+      if (modifie) enregistrer();
+      else envoi('propre');
+    }
+  };
+  window.addEventListener('pagehide', () => {
+    clearTimeout(timer); enregistrer(); ferme = true;
+    champs.forEach(e => {e.disabled = true; e.value = '';});
+  });
+  window.addEventListener('pageshow', e => {if (e.persisted) location.reload();});
+  parent.postMessage({type:'carnet-pret', chemin:attendu, module}, origine, [port2]);
+})();
+</script>
+</body></html>
