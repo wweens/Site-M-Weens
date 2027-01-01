@@ -81,6 +81,19 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
  .topbar .acces-espaces svg{width:19px;height:19px}
 }
 @media(max-width:340px){.topbar .acces-espaces a{flex-direction:column;gap:4px}}
+.topbar .acces-espaces a{position:relative;touch-action:manipulation}
+.topbar .acces-espaces a>*{pointer-events:none}
+.topbar .acces-espaces a::after{content:"";width:11px;height:11px;flex:none;background:currentColor;clip-path:polygon(15% 0,100% 0,100% 85%,84% 85%,84% 28%,12% 100%,0 88%,72% 16%,15% 16%)}
+@media(max-width:770px){.topbar .acces-espaces a::after{display:none}}
+#aide-espaces{position:fixed;z-index:110;right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:min(410px,calc(100% - 24px));padding:16px 18px;border:1px solid #dcb467;border-radius:16px;background:#fff8ec;color:#281b22;box-shadow:0 10px 24px #24152540;font-size:1rem}
+#aide-espaces[hidden]{display:none}
+#aide-espaces strong{display:block;color:#68232b;margin-right:32px}
+#aide-espaces p{margin:6px 0 10px;font-size:.94rem;line-height:1.35}
+#aide-espaces input{width:100%;border:1px solid #c7b6ab;background:white;color:#24374a;border-radius:8px;font:inherit;padding:9px}
+#aide-espaces button,#aide-espaces a{font:inherit;font-weight:700;color:#68232b;background:none;border:0;cursor:pointer;padding:9px 0;text-decoration:underline}
+#aide-espaces .choix{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
+#aide-espaces .copier{padding:9px 15px;border-radius:9px;background:#68232b;color:white;text-decoration:none}
+#aide-espaces .fermer{position:absolute;right:5px;top:3px;padding:4px;text-decoration:none;line-height:1;font-size:1.5rem;min-height:40px;min-width:40px}
 </style>
 </head>
 <body>
@@ -108,17 +121,61 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
 <a href="https://wweens.github.io/Messages/">Messages</a>
 </nav>
 <nav class="acces-espaces" aria-label="Espaces personnels">
-<a class="espace-eleve" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/eleve">
+<a class="espace-eleve" href="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/eleve" target="_blank" rel="noopener noreferrer" title="Ouvrir dans un nouvel onglet" aria-describedby="indication-espaces">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 7c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V6c-4-1-7-1-10 1Zm0 0v14"/><path d="m16 2 .55 1.45L18 4l-1.45.55L16 6l-.55-1.45L14 4l1.45-.55Z" fill="currentColor" stroke="none"/></svg>
 <span>Espace élève</span>
 </a>
-<a href="https://bureaudemonsieurweens.wweens.chatgpt.site/">
+<a href="https://bureaudemonsieurweens.wweens.chatgpt.site/" target="_blank" rel="noopener noreferrer" title="Ouvrir dans un nouvel onglet" aria-describedby="indication-espaces">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2.5"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg>
 <span>Bureau de M. Weens</span>
 </a>
 </nav>
 </div>
 </header>
+<span id="indication-espaces" hidden>Ouvre un nouvel onglet</span>
+<div id="aide-espaces" role="region" aria-label="Accès direct" hidden>
+<button class="fermer" type="button" aria-label="Fermer l’aide">×</button>
+<strong aria-live="polite"></strong>
+<p>Si l’onglet ne s’ouvre pas, copie cette adresse dans ton navigateur.</p>
+<input aria-label="Adresse de l’espace" type="url" readonly>
+<div class="choix"><button class="copier" type="button" aria-live="polite">Copier le lien</button>
+<a target="_top" rel="noreferrer">Ouvrir ici</a></div>
+</div>
+<script>
+(()=>{
+ const box=document.getElementById('aide-espaces'),field=box.querySelector('input'),copy=box.querySelector('.copier')
+ let launch,timer
+ function dismiss(){
+  clearTimeout(timer)
+  const restore=box.contains(document.activeElement)
+  box.hidden=true
+  if(restore&&launch)launch.focus()
+ }
+ document.querySelectorAll('.acces-espaces a').forEach(link=>link.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
+  dismiss()
+  launch=link
+  // Le lien fonctionne aussi sans JavaScript. Proposer l’aide si l’accueil reste au premier plan.
+  timer=setTimeout(()=>{
+   if(document.hidden||!document.hasFocus())return
+   field.value=link.href
+   box.querySelector('a').href=link.href
+   copy.textContent='Copier le lien'
+   box.hidden=false
+   box.querySelector('strong').textContent=link.textContent.trim()
+  },1250)
+ }))
+ window.addEventListener('pagehide',dismiss)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)dismiss()})
+ box.querySelector('.fermer').addEventListener('click',dismiss)
+ field.addEventListener('click',()=>field.select())
+ copy.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(field.value);copy.textContent='Lien copié'}
+  catch{field.focus();field.select();copy.textContent='Sélection à copier'}
+ })
+})()
+</script>
 <main>
 
 <section class="hero" id="accueil">
