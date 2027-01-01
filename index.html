@@ -87,6 +87,8 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
 @media(max-width:770px){.topbar .acces-espaces a::after{display:none}}
 #aide-espaces{position:fixed;z-index:110;right:12px;bottom:max(14px,env(safe-area-inset-bottom));width:min(410px,calc(100% - 24px));padding:16px 18px;border:1px solid #dcb467;border-radius:16px;background:#fff8ec;color:#281b22;box-shadow:0 10px 24px #24152540;font-size:1rem}
 #aide-espaces[hidden]{display:none}
+#aide-espaces{max-height:calc(100dvh - 28px);overflow:auto}
+#aide-espaces input{user-select:all;-webkit-user-select:all}
 #aide-espaces strong{display:block;color:#68232b;margin-right:32px}
 #aide-espaces p{margin:6px 0 10px;font-size:.94rem;line-height:1.35}
 #aide-espaces input{width:100%;border:1px solid #c7b6ab;background:white;color:#24374a;border-radius:8px;font:inherit;padding:9px}
@@ -136,14 +138,18 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
 <div id="aide-espaces" role="region" aria-label="Accès direct" hidden>
 <button class="fermer" type="button" aria-label="Fermer l’aide">×</button>
 <strong aria-live="polite"></strong>
-<p>Si l’onglet ne s’ouvre pas, copie cette adresse dans ton navigateur.</p>
+<p></p>
 <input aria-label="Adresse de l’espace" type="url" readonly>
 <div class="choix"><button class="copier" type="button" aria-live="polite">Copier le lien</button>
-<a target="_top" rel="noreferrer">Ouvrir ici</a></div>
+<a target="_blank" rel="noopener noreferrer">Ouvrir dans un onglet</a></div>
 </div>
 <script>
 (()=>{
  const box=document.getElementById('aide-espaces'),field=box.querySelector('input'),copy=box.querySelector('.copier')
+ const framed=window.self!==window.top
+ // Dans Google Sites, éviter de superposer le cadre du Bureau à celui du collège.
+ // La page professeur du service vérifie elle-même la session ChatGPT et le compte autorisé.
+ const professor='https://je-taime-maman-quiz-lecture.wweens.chatgpt.site/bureau'
  let launch,timer
  function dismiss(){
   clearTimeout(timer)
@@ -151,20 +157,30 @@ html{background:#efe1ce}body{position:relative;isolation:isolate;background:tran
   box.hidden=true
   if(restore&&launch)launch.focus()
  }
- document.querySelectorAll('.acces-espaces a').forEach(link=>link.addEventListener('click',event=>{
-  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
-  dismiss()
-  launch=link
-  // Le lien fonctionne aussi sans JavaScript. Proposer l’aide si l’accueil reste au premier plan.
-  timer=setTimeout(()=>{
-   if(document.hidden||!document.hasFocus())return
-   field.value=link.href
-   box.querySelector('a').href=link.href
-   copy.textContent='Copier le lien'
-   box.hidden=false
-   box.querySelector('strong').textContent=link.textContent.trim()
-  },1250)
- }))
+ document.querySelectorAll('.acces-espaces a').forEach(link=>{
+  const teacher=link.hostname==='bureaudemonsieurweens.wweens.chatgpt.site'
+  const original=link.href
+  if(teacher&&framed)link.href=professor
+  link.addEventListener('click',event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
+   dismiss()
+   launch=link
+   timer=setTimeout(()=>{
+    if(document.hidden)return
+    const alternative=box.querySelector('a')
+    field.value=link.href
+    alternative.href=teacher?(framed?original:professor):link.href
+    alternative.target=framed?'_blank':'_self'
+    alternative.textContent=teacher?(framed?'Autre accès au Bureau':'Connexion directe'):(framed?'Ouvrir dans un onglet':'Ouvrir ici')
+    box.querySelector('p').textContent=teacher?
+     'Cherche le nouvel onglet du Bureau. Si tu restes sur Google Sites, copie cette adresse dans un nouvel onglet, puis choisis « Connexion professeur » si nécessaire.':
+     'Si l’onglet ne s’ouvre pas, copie cette adresse dans ton navigateur.'
+    copy.textContent='Copier le lien'
+    box.hidden=false
+    box.querySelector('strong').textContent=link.textContent.trim()
+   },1000)
+  })
+ })
  window.addEventListener('pagehide',dismiss)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)dismiss()})
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)dismiss()})
