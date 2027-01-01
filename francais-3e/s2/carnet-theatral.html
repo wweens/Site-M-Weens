@@ -389,6 +389,188 @@ body.readonly .star{pointer-events:none}
 
 <script src="couvertures.js?v=folio27"></script>
 <script>
+// Accès privé par le Bureau. Le mode normal de cette page reste autonome.
+const espaceEleve = new URLSearchParams(location.search).get("espace")==="eleve";
+function relierBrouillon(){
+ const origine="https://je-taime-maman-quiz-lecture.wweens.chatgpt.site";
+ const attendu="/Site-M-Weens/francais-3e/s2/carnet-theatral.html";
+ const capsule=!!document.getElementById("draftNotice");
+ const piece=document.getElementById("bookPick");
+ const zone=document.createElement("div");
+ zone.setAttribute("role","status");
+ zone.setAttribute("aria-live","polite");
+ zone.id="liaisonBureau";
+ zone.style.cssText="position:relative;z-index:5;display:block;padding:10px 15px;text-align:center;background:#123d3a;color:#fff4d8;font:600 15px/1.5 system-ui,sans-serif";
+ document.querySelector(".topbar").after(zone);
+ zone.classList.add("horsCopie");
+ document.querySelector(".topbar .back")?.remove();
+ const rappel=capsule?"Pour la rendre, clique sur « Envoyer à M. Weens ».":"Pour le rendre, clique sur « Rendre mon carnet à M. Weens ».";
+ function annonce(texte,alerte=false){
+   zone.style.background=alerte?"#762f22":"#123d3a";
+   zone.textContent=texte;
+   if(capsule)draftMessage(texte);
+   else status(texte);
+ }
+ function bloquer(texte){
+   document.body.inert=true;
+   annonce(texte,true);
+ }
+ document.body.inert=true;
+ document.querySelectorAll("input,textarea").forEach(e=>e.autocomplete="off");
+ annonce("Ouverture de ton brouillon…");
+ if(parent===window||location.pathname!==attendu){bloquer("Ouvre ce travail depuis ton Espace élève.");return}
+ const {port1:port,port2}=new MessageChannel();
+ let ouvert=false,depart=false,modification=false,enCours=false,attente,effacement=false,confirmation=false;
+ const envoyer=(type,details={})=>port.postMessage({type,...details});
+ const delai=setTimeout(()=>{if(!ouvert)bloquer("Brouillon indisponible. Rouvre cette activité depuis ton Espace élève.")},25000);
+ let identite={};
+ function appliquerIdentite(){
+  for(const k of ["nom","prenom","classe"]){
+   const el=document.querySelector('[data-key="'+k+'"]');
+   if(el&&typeof identite[k]==="string"&&identite[k]){
+     el.value=identite[k];state.fields[k]=el.value;el.readOnly=true;
+   }
+  }
+ }
+ function vider(){
+  for(const el of document.querySelectorAll("[data-key]"))el.value="";
+  for(const box of document.querySelectorAll(".upload,[data-image-key]")){
+    box.classList.remove("has-image");
+    const img=box.querySelector("img");
+    if(img){img.removeAttribute("src");delete img.dataset.cover}
+    const f=box.querySelector('input[type="file"]');if(f)f.value="";
+  }
+  state.images={};state.fields={};
+  if(!capsule){setRating(0,false);setMood(0,false)}
+  if(typeof setType==="function")setType("",false);
+  if(typeof refreshYT==="function")document.querySelectorAll(".ytrow").forEach(row=>{refreshYT(row);row.querySelector(".ytinput").title=""});
+  if(piece){piece.value="";state.ouvrage=0;document.getElementById("dramaturgeRef").hidden=true}
+  appliquerIdentite();
+ }
+ function valider(raw){
+  if(raw===null)return null;
+  if(typeof raw!=="string")throw new Error();
+  const data=JSON.parse(raw);
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error();
+  const champs=data.fields,images=data.images;
+  for(const obj of [champs,images]){
+    if(!obj||typeof obj!=="object"||Array.isArray(obj)||Object.values(obj).some(v=>typeof v!=="string"))throw new Error();
+  }
+  if(Object.values(images).some(v=>!/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/i.test(v)))throw new Error();
+  const propre={fields:champs,images};
+  if(!capsule){propre.rating=Number(data.rating)||0;propre.mood=Number(data.mood)||0}
+  if(typeof setType==="function")propre.type=typeof data.type==="string"?data.type:"";
+  if(piece)propre.ouvrage=Number.isInteger(data.ouvrage)?data.ouvrage:0;
+  return JSON.stringify(propre);
+ }
+ function signaler(){
+   if(!ouvert||effacement)return;
+   if(!modification)envoyer("modifie");
+   modification=true;
+ }
+ function transmettre(valeur){
+   if(enCours){attente=valeur;return}
+   enCours=true;envoyer("sauver",{valeur});
+ }
+ function enregistrer(manuel){
+   if(!ouvert||effacement)return false;
+   if(!capsule){clearTimeout(timer);timer=null}else{clearTimeout(window.__saveTimer);window.__saveTimer=null}
+   collect();
+   signaler();confirmation=confirmation||manuel;
+   annonce("Enregistrement du brouillon…");
+   transmettre(JSON.stringify(state));
+   return true;
+ }
+ function effacer(){
+   if(!ouvert||effacement||!confirm("Effacer le contenu de ce carnet dans ton Espace élève ?"))return;
+   clearTimeout(timer);timer=null;
+   signaler();effacement=true;document.body.inert=true;
+   annonce("Effacement du brouillon…");transmettre(null);
+ }
+ function reponse(ok){
+   if(!enCours)return;
+   enCours=false;
+   if(attente!==undefined){const contenu=attente;attente=undefined;transmettre(contenu);return}
+   const supprimer=effacement;
+   if(supprimer){effacement=false;document.body.inert=false;if(ok)vider()}
+   if(!ok){
+     const erreur=supprimer?"Effacement non confirmé.":"Sauvegarde non confirmée. Réessaie avec « Enregistrer » ou garde une copie avant de quitter.";
+     annonce(erreur,true);toast(erreur);return;
+   }
+   if((capsule?window.__saveTimer:timer)!=null)return;
+   modification=false;
+   annonce((supprimer?"Brouillon effacé. ":"Brouillon enregistré dans ton espace. ")+rappel);
+   if(confirmation)toast("Brouillon enregistré dans ton espace.");
+   confirmation=false;envoyer("propre");
+ }
+ port.onmessage=({data})=>{
+   if(!data||depart)return;
+   if(data.type==="saved"){reponse(data.ok===true);return}
+   if(data.type==="erreur"&&!ouvert){bloquer("Accès au brouillon impossible. Rouvre cette activité depuis ton Espace élève.");return}
+   if(data.type!=="charger"||ouvert)return;
+   clearTimeout(delai);
+   try{
+    const brut=valider(data.valeur);
+    identite={nom:data.nom,prenom:data.prenom,classe:data.classe};
+    document.querySelectorAll("[data-key]").forEach(el=>{el.value=""});
+    restore(brut);
+    appliquerIdentite();
+    if(piece)choixBureau();
+    ouvert=true;document.body.inert=false;
+    annonce((brut?"Brouillon retrouvé. ":"Le brouillon s’enregistre dans ton espace. ")+rappel);
+    envoyer("pret");
+   }catch{
+    bloquer("Brouillon illisible. Il reste intact. Demande à M. Weens de vérifier ton accès.");
+    envoyer("erreur");
+   }
+ };
+ window.addEventListener("pagehide",()=>{
+   depart=true;
+   if(ouvert&&!effacement&&(capsule?window.__saveTimer:timer)!=null)enregistrer(false);
+   document.body.hidden=true;
+ });
+ window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+ parent.postMessage({type:"carnet-pret",chemin:attendu},origine,[port2]);
+ return {signaler,enregistrer,effacer};
+}
+
+function choixBureau(){
+ const select=document.querySelector("#bookPick");
+ document.querySelector('label[for="bookPick"]').textContent="S2 · Choisis la pièce de ton carnet. Un seul brouillon est conservé dans ton espace.";
+ const livres=window.editions||[];
+ const libre=document.getElementById("dramaturgeRef");
+ const titre=document.querySelector('[data-key="titre"]');
+ const couverture=document.getElementById("coverUpload"),img=couverture.querySelector("img");
+ let numero=state.ouvrage||num||0;
+ livres.forEach((b,index)=>select.add(new Option(b.title+" — "+b.author,String(index+1))));
+ select.value=numero?String(numero):"";
+ function appliquer(change){
+  const livre=livres[numero-1];
+  state.ouvrage=numero;
+  libre.hidden=!livre;
+  if(livre){
+    if(change||!titre.value)titre.value=livre.title;
+    libre.textContent=livre.author+(numero===27?" · Rhinocéros, pièce en trois actes · Folio Théâtre, Gallimard":"");
+    if(change||!state.images.coverUpload){
+      state.images.coverUpload=livre.cover;
+      img.src=livre.cover;couverture.classList.add("has-image");
+    }
+    if(state.images.coverUpload===livre.cover){img.dataset.cover=String(numero);img.alt="Couverture de "+livre.title+" — "+livre.author}
+  }else if(change){
+    titre.value="";delete state.images.coverUpload;img.removeAttribute("src");delete img.dataset.cover;
+    couverture.classList.remove("has-image");
+  }
+  if(change)saveNow();
+ }
+ appliquer(false);
+ select.onchange=()=>{
+   if(!confirm("Changer de pièce ? Le titre et la couverture seront remplacés dans ce brouillon. Relis tes réponses avant de rendre ton carnet.")){
+     select.value=state.ouvrage?String(state.ouvrage):"";return;
+   }
+   numero=Number(select.value);appliquer(true);
+ };
+}
+
 const num=Number(new URLSearchParams(location.search).get("livre"));
 const selection=(window.editions||[])[num-1];
 const STORE="carnet_theatral_web_v1"+(selection?"_s2_"+num:"");
@@ -399,9 +581,9 @@ let timer,toastTimer;
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2600)}
 function status(t){document.getElementById("status").textContent=t}
 function collect(){document.querySelectorAll("[data-key]").forEach(e=>state.fields[e.dataset.key]=e.value)}
-function saveNow(show=false){clearTimeout(timer);timer=null;collect();try{localStorage.setItem(STORE,JSON.stringify(state));status("✓ Enregistré");if(show)toast("✓ Carnet enregistré sur cet appareil")}catch(e){status("Stockage saturé")}}
-function autosave(){status("Modification…");clearTimeout(timer);timer=setTimeout(()=>saveNow(false),420)}
-function resetAll(){if(confirm("Effacer tout le contenu de ce carnet ?")){clearTimeout(timer);timer=null;localStorage.removeItem(STORE);location.reload()}}
+function saveNow(show=false){if(espaceEleve)return liaison?.enregistrer(show);clearTimeout(timer);timer=null;collect();try{localStorage.setItem(STORE,JSON.stringify(state));status("✓ Enregistré");if(show)toast("✓ Carnet enregistré sur cet appareil")}catch(e){status("Stockage saturé")}}
+function autosave(){liaison?.signaler();status("Modification…");clearTimeout(timer);timer=setTimeout(()=>saveNow(false),420)}
+function resetAll(){if(espaceEleve)return liaison?.effacer();if(confirm("Effacer tout le contenu de ce carnet ?")){clearTimeout(timer);timer=null;localStorage.removeItem(STORE);location.reload()}}
 function setRating(n,s=true){state.rating=n;document.querySelectorAll(".star").forEach(b=>b.classList.toggle("on",Number(b.dataset.star)<=n));if(s)saveNow(false)}
 function setMood(n,s=true){state.mood=n;document.querySelectorAll(".hot").forEach(b=>b.classList.toggle("on",Number(b.dataset.mood)===n));if(s)saveNow(false)}
 
@@ -412,8 +594,8 @@ document.querySelectorAll(".star").forEach(b=>b.addEventListener("click",()=>set
 document.querySelectorAll(".hot").forEach(b=>b.addEventListener("click",()=>setMood(Number(b.dataset.mood))));
 document.querySelectorAll(".upload").forEach(box=>box.querySelector("input").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const src=await compress(f);const im=box.querySelector("img");if(box.id==='coverUpload'){delete im.dataset.cover;im.alt='Couverture'}im.src=src;box.classList.add("has-image");state.images[box.id]=src;saveNow(false)}catch(err){toast("Impossible d’ajouter cette image")}}));
 
-function restore(){
- let raw;try{raw=localStorage.getItem(STORE)}catch{status("Sauvegarde locale indisponible")}if(!raw)return;
+function restore(distant){
+ let raw;try{raw=(espaceEleve?distant:localStorage.getItem(STORE))}catch{status("Sauvegarde locale indisponible")}if(!raw)return;
  try{
    const s=JSON.parse(raw);Object.assign(state,s);
    document.querySelectorAll("[data-key]").forEach(e=>{if(state.fields[e.dataset.key]!==undefined)e.value=state.fields[e.dataset.key]});
@@ -447,7 +629,7 @@ function makeStandalone(){
  clone.querySelectorAll(".star").forEach(b=>b.classList.toggle("on",Number(b.dataset.star)<=state.rating));
  clone.querySelectorAll(".hot").forEach(b=>b.classList.toggle("on",Number(b.dataset.mood)===state.mood));
 
- clone.querySelector("#bookList")?.remove();clone.querySelectorAll("script").forEach(s=>s.remove());
+ clone.querySelector("#bookList")?.remove();clone.querySelectorAll("script,#liaisonBureau").forEach(s=>s.remove());
  const teachScript=clone.ownerDocument.createElement("script");
  teachScript.textContent=`document.querySelectorAll(".hot").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".hot").forEach(function(x){x.classList.remove("on")});b.classList.add("on")})});`;
  clone.querySelector("body").appendChild(teachScript);
@@ -502,8 +684,10 @@ async function sendToDrive(){
   }
 }
 
-restore();
+const liaison=espaceEleve?relierBrouillon():null;
 document.querySelector('[data-key="nom"]').addEventListener('input',e=>{e.target.value=e.target.value.toLocaleUpperCase('fr')});
+if(!espaceEleve){
+restore();
 const chooser=document.querySelector('#bookPick');
 (window.editions||[]).forEach((book,index)=>{
  const n=String(index+1);
@@ -529,6 +713,8 @@ if(selection){
  collect();
 }
 window.addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);saveNow(false)}});
+
+}
 </script>
 </body>
 </html>
