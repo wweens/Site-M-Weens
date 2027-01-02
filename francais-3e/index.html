@@ -607,8 +607,23 @@ img,video,iframe{max-width:100%;height:auto}
 .writing-visual.thebre{background:#fffcf6 url('s2/bandeau.webp') center center/contain no-repeat}
 @media(max-width:900px){.cards:has(.thebre){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.bibcover.thebre img{max-width:100px}}
-</style></head>
+</style><style id="oral-interactif">
+#brevet .mw-oral{display:flex;align-items:center;gap:clamp(16px,2.4vw,36px);padding:16px clamp(18px,3vw,48px) 16px 16px;margin:17px 0 24px;isolation:isolate;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 9% 20%,#2c7098,transparent 46%),linear-gradient(112deg,#12324b,#091f39 68%,#183e63);color:#fff9ed;border:1px solid #c6a05d;box-shadow:0 9px 22px #12293b22;text-align:left;font:500 16px/1.45 system-ui,sans-serif;text-decoration:none}
+#brevet .mw-oral:before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(124deg,transparent 62%,#8fe7ff13 62%,transparent 76%),linear-gradient(55deg,transparent 75%,#c2fff315 75%,transparent 89%),radial-gradient(circle at 78% 16%,#f7cf82 1px,transparent 2px),radial-gradient(circle at 96% 81%,#f7cf82 1px,transparent 2px)}
+#brevet .mw-oral:focus-visible{outline:4px solid #a84256;outline-offset:4px}
+#brevet .mw-micro{flex:none;width:clamp(123px,14vw,184px);height:auto}
+#brevet .mw-oral-copy{display:grid;gap:5px;flex:1}
+#brevet .mw-oral-copy strong{font:italic 700 clamp(32px,3.8vw,52px)/1.12 Georgia,serif;color:#fff9eb}
+#brevet .mw-oral-tag{color:#ffdc91;letter-spacing:.17em;font:bold 13px/1.2 system-ui,sans-serif;text-transform:uppercase}
+#brevet .mw-oral-action{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:14px 21px;border-radius:30px;font-weight:750;color:#142e42;background:linear-gradient(115deg,#ffe6a5,#ffc457);box-shadow:0 4px 0 #b77529}
+#brevet .mw-oral:hover .mw-oral-action{background:#ffedbb}
+@media(max-width:800px){#brevet .mw-oral{display:grid;grid-template-columns:clamp(82px,20vw,132px) 1fr;padding:20px;gap:15px}#brevet .mw-micro{width:100%;grid-row:1/3}#brevet .mw-oral-action{justify-self:start}}
+@media(max-width:530px){#brevet .mw-oral{grid-template-columns:1fr;text-align:center;padding:20px 14px 25px;gap:12px}#brevet .mw-micro{width:112px;grid-row:auto;justify-self:center}#brevet .mw-oral-action{justify-self:center}}
+</style>
+</head>
 <body id="top">
+<script data-page="classe" src="/Site-M-Weens/assets/portail-licques.js?v=20270102"></script>
+
 <header>
 <div class="wrap top">
 <nav class="nav" aria-label="Navigation principale" style="margin-left:0">
@@ -850,6 +865,26 @@ img,video,iframe{max-width:100%;height:auto}
 <a class="btn wine" href="https://drive.google.com/file/d/1AE_G27P_O-HJymkwAh37XGdKVnf9tuYf/view" target="_blank" rel="noopener">Consulter →</a>
 </div>
 </div>
+<a class="mw-oral" href="https://wweens.github.io/oral-dnb-jean-rostand-licques/" target="_blank" rel="noopener noreferrer" aria-label="À toi la parole ! Préparer mon oral du DNB dans un nouvel onglet">
+  <svg class="mw-micro" aria-hidden="true" viewBox="0 0 180 140" fill="none">
+   <defs>
+    <linearGradient id="mw-or" x2="1" y2=".75"><stop stop-color="#b87521"/><stop offset=".25" stop-color="#ffebae"/><stop offset=".54" stop-color="#ffcb64"/><stop offset=".85" stop-color="#b67829"/><stop offset="1" stop-color="#ffe2a6"/></linearGradient>
+    <pattern id="mw-toile" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#6fb1cb"/></pattern>
+   </defs>
+   <g stroke="#c6f3ff" opacity=".54"><circle cx="90" cy="70" r="63" stroke-dasharray="2 6"/><circle cx="90" cy="70" r="53" opacity=".4"/></g>
+   <path stroke="#78cbd8" stroke-linecap="round" stroke-width="3" d="M7 64v8m7-16v24m7-33v42m7-25v8m7-18v27m7-20v12m96-12v12m7-20v27m7-16v8m7-25v42m7-33v24m7-16v8"/>
+   <g transform="rotate(13 90 60)">
+    <rect x="67" y="13" width="46" height="78" rx="22" fill="url(#mw-or)" stroke="#ffedbf" stroke-width="1.5"/>
+    <rect x="72" y="18" width="36" height="66" rx="17" fill="#10283f"/>
+    <rect x="72" y="18" width="36" height="66" rx="17" fill="url(#mw-toile)"/>
+    <path d="M70 35h40M70 45h40M70 55h40M70 65h40M90 18v65" stroke="#f8c56d" stroke-width="4"/>
+   </g>
+   <path d="M58 53v12a32 32 0 0 0 64 0V53M90 98v24m-20 1h40" stroke="url(#mw-or)" stroke-width="7" stroke-linecap="round"/>
+   <g fill="#ffe5a0"><path d="M42 13l2.5 8L52 24l-7.5 2L42 34l-2-8-8-2 8-3zM143 85l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="135" cy="20" r="3"/><circle cx="52" cy="105" r="2"/></g>
+  </svg>
+  <span class="mw-oral-copy"><span class="mw-oral-tag">Oral du DNB</span><strong>À toi la parole !</strong><span>Construis ton plan, prépare ton diaporama et entraîne-toi à l’oral.</span></span>
+  <span class="mw-oral-action">Préparer mon oral <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="18" height="18"><path d="M14 4h6v6m0-6-10 10M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></span>
+</a>
 <h3 class="brevet-subtitle blancs-title">📝 Brevets blancs du collège</h3>
 <div class="exam-grid blancs-grid">
 <div class="exam">
