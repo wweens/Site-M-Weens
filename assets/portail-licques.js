@@ -63,7 +63,7 @@
     if (frame) applyStyle(`
       main{display:flex;flex-direction:column}
       main>section:target{order:-2}
-      main>section:target ~ section{order:-1}
+      main>section:target ~ *{order:-1}
     `);
     bar.append(orb);
     const height = () => document.documentElement.style.setProperty('--mw-offset', (bar.offsetHeight+2)+'px');
